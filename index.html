@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<title>اختبار العشرة المبشرين بالجنة</title>
+<style>
+    body {
+        font-family: "Tahoma";
+        background:#eef2f7;
+        padding:20px;
+        line-height: 1.8;
+        display:none;
+    }
+
+    .page { display:none; }
+
+    /* صفحة البداية */
+    #startPage {
+        background: #ffcdb2; 
+        padding: 80px 20px;
+        border-radius: 20px;
+        color: white;
+        text-shadow: 0 0 6px #000;
+    }
+
+    h1, h2 {
+        text-align: center;
+        color: #1a73e8;
+    }
+
+    .start-btn, button {
+        padding:14px 22px;
+        background: linear-gradient(45deg, #1a73e8, #0b4fa3);
+        color:#fff;
+        border:none;
+        border-radius:10px;
+        cursor:pointer;
+        font-size:20px;
+        margin:12px auto;
+        display:block;
+        transition:0.3s;
+    }
+    .start-btn:hover, button:hover {
+        transform: scale(1.05);
+    }
+
+    /* تصميم الأسئلة */
+    .question-box {
+        background:#fff;
+        padding:15px;
+        margin-bottom:20px;
+        border-radius:15px;
+        box-shadow:0 0 10px rgba(0,0,0,.1);
+        border-left:5px solid #1a73e8;
+        transition:0.3s;
+    }
+
+    /* اهتزاز */
+    .shake {
+        animation: shake 0.4s;
+    }
+
+    @keyframes shake {
+        0% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        50% { transform: translateX(5px); }
+        75% { transform: translateX(-5px); }
+        100% { transform: translateX(0); }
+    }
+
+    .unanswered {
+        border-left:5px solid #ff4444 !important;
+        background:#ffecec !important;
+    }
+
+    .options label {
+        display:block;
+        background:#f0f0f0;
+        padding:10px;
+        margin:5px 0;
+        border-radius:8px;
+        cursor:pointer;
+        transition:0.3s;
+    }
+    .options label:hover { background:#e0e0e0; }
+
+    .correct {
+        background:#c8f7c5 !important;
+        border-right:6px solid #2ecc71;
+    }
+    .wrong {
+        background:#f7c5c5 !important;
+        border-right:6px solid #e74c3c;
+    }
+
+    .divider {
+        height:3px;
+        background:#1a73e8;
+        margin-top:15px;
+        border-radius:3px;
+    }
+
+    #timer {
+        font-size:22px;
+        font-weight:bold;
+        text-align:center;
+        margin-bottom:15px;
+        padding:10px;
+        background:#fff3cd;
+        border:2px solid #ffeb99;
+        border-radius:10px;
+        color:#a67c00;
+    }
+
+    /* رسالة التحذير */
+    #warningMsg {
+        display:none;
+        background:#ffdddd;
+        color:#b30000;
+        padding:12px;
+        margin-bottom:15px;
+        border-right:5px solid #ff4444;
+        border-radius:8px;
+        font-weight:bold;
+    }
+
+    /* صفحة النتيجة */
+    .result-box {
+        background:#fff;
+        padding:25px;
+        border-radius:15px;
+        box-shadow:0 0 10px rgba(0,0,0,.2);
+        text-align:center;
+        margin-top:20px;
+    }
+    .score-number {
+        font-size:45px;
+        font-weight:bold;
+        color:#1a73e8;
+    }
+    .msg {
+        font-size:24px;
+        font-weight:bold;
+        margin-top:15px;
+        color:#0b4fa3;
+    }
+</style>
+</head>
+<body>
+
+<!-- صفحة البداية -->
+<div class="page" id="startPage">
+    <h1>اختبار عن العشرة المبشرين بالجنة</h1>
+    <p style="text-align:center;font-size:22px;margin-bottom:20px;">
+        تعلّم واختبر معلوماتك بطريقة ممتعة!
+    </p>
+    <button class="start-btn" onclick="startQuiz()">ابدأ الاختبار</button>
+</div>
+
+<!-- صفحة الأسئلة -->
+<div class="page" id="quizPage">
+    <h2>الأسئلة</h2>
+
+    <div id="timer">الوقت: 5:00</div>
+
+    <div id="quiz"></div>
+
+    <div id="warningMsg"></div>
+
+    <button onclick="finishQuiz()" style="background:#d9534f;margin-top:20px;">
+        إنهاء الاختبار
+    </button>
+
+    <!-- زر الانتقال لأول سؤال غير مُجاب -->
+    <button id="gotoBtn" onclick="goToFirstUnanswered()" style="display:none;background:#ff8800;">
+        الانتقال لأول سؤال غير مُجاب
+    </button>
+</div>
+
+<!-- صفحة النتيجة -->
+<div class="page" id="resultPage">
+    <h2>نتيجتك</h2>
+
+    <div class="result-box">
+        <p class="score-number" id="scorePercent">0%</p>
+        <p>عدد الإجابات الصحيحة: <span id="correctCount">0</span></p>
+        <p>عدد الإجابات الخطأ: <span id="wrongCount">0</span></p>
+        <p class="msg" id="message"></p>
+    </div>
+
+    <button onclick="restartQuiz()">إعادة الاختبار</button>
+</div>
+
+<!-- الأصوات -->
+<audio id="correctSound" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+<audio id="wrongSound" src="https://www.soundjay.com/buttons/sounds/button-10.mp3"></audio>
+<audio id="finishSound" src="https://www.soundjay.com/human/sounds/applause-8.mp3"></audio>
+<audio id="timeUpSound" src="https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3"></audio>
+
+<script>
+document.body.style.display = "block";
+
+let timer;
+let timeLeft = 300; 
+let score = 0;
+let answered = [];
+
+const questions = [
+    { q:"من هو أول الخلفاء الراشدين؟", options:["عمر بن الخطاب","عثمان بن عفان","أبو بكر الصديق "], answer:2 },
+    { q:"من هو ثاني الخلفاء الراشدين؟", options:["عمر بن الخطاب","علي بن أبي طالب","طلحة بن عبيد الله"], answer:0 },
+    { q:"من جهز جيش العسرة؟", options:["سعيد بن زيد","عثمان بن عفان"," أبو عبيدة بن الجراح "], answer:1 },
+    { q:"من الملقب بالأسد في براثنه؟", options:["الزبير بن العوام","طلحة بن عبيد الله","سعيد بن زيد"], answer:0 },
+    { q:"من الشهيد الحي؟", options:["طلحة بن عبيد الله","سعد بن أبي وقاص"," أبو عبيدة بن الجراح "], answer:0 },
+    { q:"من الذي كان يُرمى بالقداح وهو يدعو؟", options:["سعد بن أبي وقاص","سعيد بن زيد","الزبير بن العوام"], answer:1 },
+    { q:"من هو أمين الأمة؟", options:["أبو عبيدة بن الجراح  "," أبو بكر الصديق","عمر بن الخطاب"], answer:0 },
+    { q:"من هو زوج فاطمة  رضي الله عنها؟", options:["عثمان بن عفان","علي بن أبي طالب","سعد بن أبي وقاص"], answer:1 },
+    { q:"من فارس الإسلام؟", options:["الزبير بن العوام","سعد بن أبي وقاص","طلحة بن عبيد الله"], answer:1 },
+    { q:"من أحد السابقين إلى الإسلام؟", options:["سعيد بن زيد","طلحة بن عبيد الله","علي بن أبي طالب"], answer:0 }
+];
+
+function showPage(id){
+    document.querySelectorAll(".page").forEach(p => p.style.display="none");
+    document.getElementById(id).style.display="block";
+}
+
+function startQuiz(){
+    loadQuiz();
+    score = 0;
+    timeLeft = 300;
+    answered = Array(questions.length).fill(false);
+
+    startTimer();
+    showPage("quizPage");
+}
+
+function startTimer(){
+    timer = setInterval(() => {
+        timeLeft--;
+
+        let min = Math.floor(timeLeft / 60);
+        let sec = timeLeft % 60;
+        if(sec < 10) sec = "0" + sec;
+
+        document.getElementById("timer").innerText = `الوقت: ${min}:${sec}`;
+
+        if(timeLeft <= 0){
+            clearInterval(timer);
+            document.getElementById("timeUpSound").play();
+            finishQuiz();
+        }
+
+    }, 1000);
+}
+
+function loadQuiz(){
+    const quiz = document.getElementById("quiz");
+    quiz.innerHTML = "";
+
+    questions.forEach((q,i)=>{
+        let box = document.createElement("div");
+        box.className="question-box";
+
+        box.innerHTML = `
+            <h3>السؤال ${i+1}: ${q.q}</h3>
+            <div class="options">
+                ${q.options.map((opt,idx)=>
+                    `<label onclick="checkAnswer(${i}, ${idx}, this)">
+                        <input type="radio" name="q${i}" value="${idx}" hidden>
+                        ${opt}
+                    </label>`
+                ).join("")}
+            </div>
+            <div class="divider"></div>
+        `;
+        quiz.appendChild(box);
+    });
+}
+
+function checkAnswer(i, selectedIndex, label){
+    const labels = label.parentElement.querySelectorAll("label");
+    labels.forEach(l => l.classList.remove("correct","wrong"));
+
+    if(selectedIndex === questions[i].answer){
+        label.classList.add("correct");
+
+        if(!answered[i]) {
+            score++;
+            answered[i] = true;
+        }
+
+        document.getElementById("correctSound").play();
+    } 
+    else {
+        label.classList.add("wrong");
+        labels[questions[i].answer].classList.add("correct");
+        document.getElementById("wrongSound").play();
+
+        if(!answered[i]) {
+            answered[i] = true;
+        }
+    }
+}
+
+function finishQuiz() {
+
+    const warning = document.getElementById("warningMsg");
+    warning.style.display = "none";
+    warning.innerText = "";
+
+    let allAnswered = answered.every(a => a === true);
+
+    if (!allAnswered) {
+
+        answered.forEach((ans, index) => {
+            const qBox = document.querySelectorAll(".question-box")[index];
+            
+            if (!ans) {
+                qBox.classList.add("unanswered");
+                qBox.classList.add("shake");
+            } else {
+                qBox.classList.remove("unanswered");
+            }
+
+            setTimeout(() => qBox.classList.remove("shake"), 500);
+        });
+
+        warning.style.display = "block";
+        warning.innerText = "⚠️ يجب الإجابة على جميع الأسئلة قبل إنهاء الاختبار.";
+        document.getElementById("gotoBtn").style.display = "block";
+
+        return;
+    }
+
+    document.getElementById("gotoBtn").style.display = "none";
+    document.querySelectorAll(".question-box").forEach(q => q.classList.remove("unanswered"));
+
+    clearInterval(timer);
+
+    let percent = Math.round((score / questions.length) * 100);
+
+    document.getElementById("scorePercent").innerText = percent + "%";
+    document.getElementById("correctCount").innerText = score;
+    document.getElementById("wrongCount").innerText = questions.length - score;
+
+    let msg = "";
+    if (percent >= 90) msg = "ممتاز! معلوماتك رائعة جداً";
+    else if (percent >= 70) msg = "جيد جداً.. استمر يا بطل";
+    else if (percent >= 50) msg = "جيد.. تحتاج مراجعة بسيطة";
+    else msg = "محتاج مراجعة أكثر.. لكنك قادر تتطور!";
+
+    document.getElementById("message").innerText = msg;
+
+    document.getElementById("finishSound").play();
+    showPage("resultPage");
+}
+
+function goToFirstUnanswered(){
+    const firstIndex = answered.indexOf(false);
+    if(firstIndex !== -1){
+        const qBox = document.querySelectorAll(".question-box")[firstIndex];
+        qBox.scrollIntoView({ behavior:"smooth", block:"center" });
+    }
+}
+
+function restartQuiz(){
+    showPage("startPage");
+}
+
+showPage("startPage");
+</script>
+
+</body>
+</html>
